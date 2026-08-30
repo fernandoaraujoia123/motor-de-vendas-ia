@@ -1,68 +1,70 @@
-async function api(url, options={}) {
-  const res = await fetch(url, {
-    headers: {'Content-Type':'application/json'},
-    ...options
-  });
-  return res.json();
-}
+document.addEventListener('DOMContentLoaded', () => {
+  const STORAGE_KEY = 'motorVendasProdutos';
 
-function money(v) {
-  return Number(v || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
-}
+  function carregarProdutos() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
 
-async function refresh() {
-  const dash = await api('/api/dashboard');
-  products.textContent = dash.products;
-  leads.textContent = dash.leads;
-  campaigns.textContent = dash.campaigns;
-  sales.textContent = dash.sales;
-  revenue.textContent = money(dash.revenue);
-  modeBadge.textContent = dash.mode;
+  function salvarProdutos(produtos) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(produtos));
+  }
 
-  const items = await api('/api/products');
-  productList.innerHTML = items.map(p =>
-    `<div class="product"><span>${p.name}</span><strong>${money(p.price)}</strong></div>`
-  ).join('');
-}
+  function atualizarPainel() {
+    const produtos = carregarProdutos();
 
-productForm.addEventListener('submit', async e => {
-  e.preventDefault();
-  await api('/api/products', {
-    method:'POST',
-    body:JSON.stringify({
-      name:productName.value,
-      price:productPrice.value
-    })
-  });
-  productForm.reset();
-  refresh();
+    const contador = document.getElementById('products');
+    if (contador) contador.textContent = produtos.length;
+
+    const lista = document.getElementById('productList');
+    if (lista) {
+      lista.innerHTML = produtos.map(p => `
+        <div class="product">
+          <span>${p.name}</span>
+          <strong>R$ ${Number(p.price || 0).toFixed(2).replace('.', ',')}</strong>
+        </div>
+      `).join('');
+    }
+  }
+
+  const nome = document.querySelector('input[placeholder="Nome do produto"]');
+  const sku = document.querySelector('input[placeholder="SKU"]');
+  const preco = document.querySelector('input[placeholder="Preço"]');
+  const custo = document.querySelector('input[placeholder="Custo"]');
+
+  const formulario =
+    nome?.closest('form') ||
+    document.getElementById('productForm');
+
+  if (formulario) {
+    formulario.addEventListener('submit', e => {
+      e.preventDefault();
+
+      if (!nome || !nome.value.trim()) {
+        alert('Digite o nome do produto.');
+        return;
+      }
+
+      const produtos = carregarProdutos();
+
+      produtos.push({
+        id: Date.now(),
+        name: nome.value.trim(),
+        sku: sku ? sku.value.trim() : '',
+        price: preco ? Number(preco.value.replace(',', '.')) || 0 : 0,
+        cost: custo ? Number(custo.value.replace(',', '.')) || 0 : 0
+      });
+
+      salvarProdutos(produtos);
+      formulario.reset();
+      atualizarPainel();
+
+      alert('Produto adicionado com sucesso!');
+    });
+  }
+
+  atualizarPainel();
 });
-
-leadForm.addEventListener('submit', async e => {
-  e.preventDefault();
-  await api('/api/leads', {
-    method:'POST',
-    body:JSON.stringify({
-      name:leadName.value,
-      contact:leadContact.value
-    })
-  });
-  leadForm.reset();
-  refresh();
-});
-
-campaignForm.addEventListener('submit', async e => {
-  e.preventDefault();
-  await api('/api/campaigns', {
-    method:'POST',
-    body:JSON.stringify({
-      name:campaignName.value,
-      channel:campaignChannel.value,
-      budget:campaignBudget.value
-    })
-  });
-  campaignForm.reset();
-  refresh();
-});
-
-refresh();
