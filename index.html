@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Motor de Vendas IA</title>
+  <style>
+    :root{font-family:Inter,system-ui,Arial;background:#0b1020;color:#eef2ff}*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1020,#10172b);min-height:100vh}.wrap{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center}.badge{background:#f59e0b;color:#111827;padding:7px 12px;border-radius:999px;font-weight:800;font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}.card,.panel{background:#151e35;border:1px solid #283653;border-radius:16px;padding:18px;box-shadow:0 8px 30px #0004}.card b{font-size:28px;display:block;margin-top:8px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel h2{margin-top:0}.muted{color:#9fb0d0}input,select,button{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #32415f;background:#0d1527;color:white;margin:6px 0}button{background:#4f46e5;border:0;font-weight:700;cursor:pointer}.item{padding:11px 0;border-bottom:1px solid #293754}.item:last-child{border-bottom:0}.ok{color:#86efac}.off{color:#fca5a5}@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><h1>Motor de Vendas IA</h1><div class="muted">Núcleo isolado • versão 0.1.0</div></div><span class="badge">MODO DEMO / INTEGRAÇÕES OFF</span></div>
+  <div class="grid">
+    <div class="card"><span class="muted">Produtos</span><b id="products">0</b></div>
+    <div class="card"><span class="muted">Campanhas</span><b id="campaigns">0</b></div>
+    <div class="card"><span class="muted">Receita</span><b id="revenue">R$ 0,00</b></div>
+    <div class="card"><span class="muted">Lucro</span><b id="profit">R$ 0,00</b></div>
+  </div>
+  <div class="cols">
+    <section class="panel"><h2>Produtos</h2><input id="pname" placeholder="Nome do produto"><input id="psku" placeholder="SKU"><input id="pprice" type="number" step="0.01" placeholder="Preço"><input id="pcost" type="number" step="0.01" placeholder="Custo"><button onclick="addProduct()">Adicionar produto</button><div id="productList"></div></section>
+    <section class="panel"><h2>Campanhas</h2><input id="cname" placeholder="Nome da campanha"><select id="channel"><option>Orgânico</option><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>Mercado Livre</option></select><input id="budget" type="number" step="0.01" placeholder="Orçamento"><button onclick="addCampaign()">Criar campanha</button><div id="campaignList"></div></section>
+  </div>
+  <div class="cols" style="margin-top:16px">
+    <section class="panel"><h2>Estratégia IA</h2><input id="stitle" placeholder="Título"><input id="sobjective" placeholder="Objetivo"><button onclick="addStrategy()">Salvar estratégia</button><div id="strategyList"></div></section>
+    <section class="panel"><h2>Integrações futuras</h2><div id="integrationList"></div></section>
+  </div>
+</div>
+<script>
+const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v||0);
+async function api(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(await r.text());return r.json()}
+async function refresh(){
+ const d=await api('/api/dashboard'); products.textContent=d.products; campaigns.textContent=d.campaigns; revenue.textContent=money(d.revenue); profit.textContent=money(d.profit);
+ const ps=await api('/api/products'); productList.innerHTML=ps.map(p=>`<div class="item"><b>${p.name}</b><div class="muted">${p.sku||'sem SKU'} • ${money(p.price)} • custo ${money(p.cost)}</div></div>`).join('')||'<div class="muted">Nenhum produto cadastrado.</div>';
+ const cs=await api('/api/campaigns'); campaignList.innerHTML=cs.map(c=>`<div class="item"><b>${c.name}</b><div class="muted">${c.channel} • orçamento ${money(c.budget)} • ${c.status}</div></div>`).join('')||'<div class="muted">Nenhuma campanha criada.</div>';
+ const ss=await api('/api/strategies'); strategyList.innerHTML=ss.map(s=>`<div class="item"><b>${s.title}</b><div class="muted">${s.objective}</div></div>`).join('')||'<div class="muted">Nenhuma estratégia salva.</div>';
+ const ins=await api('/api/integrations'); integrationList.innerHTML=ins.map(i=>`<div class="item"><b>${i.provider}</b><div class="off">Não conectado • ${i.mode}</div></div>`).join('');
+}
+async function addProduct(){await api('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:pname.value,sku:psku.value||null,price:+pprice.value||0,cost:+pcost.value||0})});pname.value=psku.value=pprice.value=pcost.value='';refresh()}
+async function addCampaign(){await api('/api/campaigns',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:cname.value,channel:channel.value,budget:+budget.value||0})});cname.value=budget.value='';refresh()}
+async function addStrategy(){await api('/api/strategies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:stitle.value,objective:sobjective.value})});stitle.value=sobjective.value='';refresh()}
+refresh();
+</script>
+</body>
+</html>
