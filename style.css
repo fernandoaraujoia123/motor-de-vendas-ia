@@ -1,0 +1,19 @@
+:root{font-family:Arial,sans-serif;background:#0b1020;color:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#0b1020,#111827);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 5%;border-bottom:1px solid #263248}
+h1{margin:0 0 6px;font-size:28px}
+header p{margin:0;color:#94a3b8}
+.badge{padding:8px 12px;border-radius:999px;background:#f59e0b;color:#111827;font-weight:700}
+main{width:min(1100px,92%);margin:28px auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.cards article,.panel{background:#111827;border:1px solid #263248;border-radius:16px;padding:18px}
+.cards strong{display:block;font-size:26px;margin-bottom:6px}
+.cards span{color:#94a3b8}
+.panel{margin-top:18px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+input,select,button{padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f8fafc}
+button{background:#22c55e;color:#052e16;font-weight:700;cursor:pointer}
+#productList{margin-top:14px;display:grid;gap:8px}
+.product{padding:10px 12px;background:#0f172a;border-radius:10px;display:flex;justify-content:space-between}
+.warning{border-color:#7c5a13}
